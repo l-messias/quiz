@@ -29,6 +29,16 @@ export default function App() {
     setRoute(to);
   };
 
+  const [fontsLoaded] = useFonts({
+    Roboto_400Regular,
+    Roboto_700Bold,
+    BebasNeue_400Regular,
+  });
+
+  if (!fontsLoaded) {
+    return null; // ou um splash/loading
+  }
+
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>

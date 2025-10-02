@@ -1,5 +1,3 @@
-import { Platform, PermissionsAndroid } from "react-native";
-// ThemesScreen.js
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -12,60 +10,22 @@ import {
   Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Icon from "react-native-vector-icons/MaterialIcons";
 import { listarTemas, inserirTema } from "../database";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system";
-import {
-  useFonts,
-  Roboto_400Regular,
-  Roboto_700Bold,
-} from "@expo-google-fonts/roboto";
-import { BebasNeue_400Regular } from "@expo-google-fonts/bebas-neue";
+import { COLORS } from "../theme";
 
-const CORES = {
-  background: "#0b1220",
-  modalBg: "#0b1220",
-  modalOverlay: "rgba(0,0,0,0.5)",
-  inputBg: "#0b1220",
-  inputText: "#fff",
-  button: "#2d2d2dff",
-  buttonText: "#fff",
-  buttonDanger: "#b91c1c",
-  buttonPrimary: "#1e40af",
-  buttonSuccess: "#166534",
-  itemBg: "#062023",
-  itemText: "#fff",
-  itemSubText: "#9ca3af",
-  border: "#062023",
-};
-
-// Modal para adicionar ou editar tema
 function TemaModal({ visible, onSalvar, onClose, tema }) {
   const [nome, setNome] = useState(tema?.nome || "");
-
   useEffect(() => {
     setNome(tema?.nome || "");
   }, [tema, visible]);
-
   return (
     <Modal visible={visible} animationType="slide" transparent>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: "rgba(0,0,0,0.5)",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <View
-          style={{
-            backgroundColor: "#0b1220",
-            padding: 20,
-            borderRadius: 10,
-            width: "85%",
-          }}
-        >
-          <Text style={styles.title}>
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalCard}>
+          <Text style={styles.modalTitle}>
             {tema ? "Editar Tema" : "Adicionar novo tema"}
           </Text>
           <TextInput
@@ -73,8 +33,9 @@ function TemaModal({ visible, onSalvar, onClose, tema }) {
             placeholder="Nome do tema"
             value={nome}
             onChangeText={setNome}
+            placeholderTextColor={COLORS.itemSubText}
           />
-          <View style={{ flexDirection: "row", marginTop: 12 }}>
+          <View style={styles.modalActions}>
             <TouchableOpacity
               style={[styles.button, { flex: 1, marginRight: 8 }]}
               onPress={() => {
@@ -85,340 +46,17 @@ function TemaModal({ visible, onSalvar, onClose, tema }) {
                 onSalvar(nome.trim());
               }}
             >
+              <Icon name="check" size={20} color={COLORS.buttonText} />
               <Text style={styles.btText}>Salvar</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.button, { flex: 1, backgroundColor: "#b91c1c" }]}
+              style={[styles.button, styles.buttonDanger, { flex: 1 }]}
               onPress={onClose}
             >
+              <Icon name="close" size={20} color={COLORS.buttonText} />
               <Text style={styles.btText}>Cancelar</Text>
             </TouchableOpacity>
           </View>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
-// Modal para adicionar/editar pergunta
-function PerguntaModal({ visible, onSalvar, onClose, pergunta }) {
-  const [enunciado, setEnunciado] = useState(pergunta?.enunciado || "");
-  const [alternativas, setAlternativas] = useState(
-    pergunta
-      ? [
-          pergunta.alternativa0,
-          pergunta.alternativa1,
-          pergunta.alternativa2,
-          pergunta.alternativa3,
-        ]
-      : ["", "", "", ""]
-  );
-  const [correta, setCorreta] = useState(
-    typeof pergunta?.correta === "number" ? pergunta.correta : 0
-  );
-
-  useEffect(() => {
-    setEnunciado(pergunta?.enunciado || "");
-    setAlternativas(
-      pergunta
-        ? [
-            pergunta.alternativa0,
-            pergunta.alternativa1,
-            pergunta.alternativa2,
-            pergunta.alternativa3,
-          ]
-        : ["", "", "", ""]
-    );
-    setCorreta(typeof pergunta?.correta === "number" ? pergunta.correta : 0);
-  }, [pergunta, visible]);
-
-  return (
-    <Modal visible={visible} animationType="slide" transparent>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: "rgba(0,0,0,0.5)",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <View
-          style={{
-            backgroundColor: "#0b1220",
-            padding: 20,
-            borderRadius: 10,
-            width: "90%",
-          }}
-        >
-          <Text style={styles.title}>
-            {pergunta ? "Editar Pergunta" : "Adicionar nova pergunta"}
-          </Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Enunciado da pergunta"
-            value={enunciado}
-            onChangeText={setEnunciado}
-          />
-          {alternativas.map((alt, i) => (
-            <TextInput
-              key={i}
-              style={styles.input}
-              placeholder={`Alternativa ${String.fromCharCode(65 + i)}`}
-              value={alt}
-              onChangeText={(txt) => {
-                const arr = [...alternativas];
-                arr[i] = txt;
-                setAlternativas(arr);
-              }}
-            />
-          ))}
-          <View
-            style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}
-          >
-            <Text style={{ color: "#fff", marginRight: 8 }}>Correta:</Text>
-            {[0, 1, 2, 3].map((i) => (
-              <TouchableOpacity
-                key={i}
-                onPress={() => setCorreta(i)}
-                style={{
-                  backgroundColor: correta === i ? "#166534" : "#062023",
-                  padding: 8,
-                  borderRadius: 4,
-                  marginRight: 6,
-                }}
-              >
-                <Text style={{ color: "#fff" }}>
-                  {String.fromCharCode(65 + i)}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <View style={{ flexDirection: "row", marginTop: 12 }}>
-            <TouchableOpacity
-              style={[styles.button, { flex: 1, marginRight: 8 }]}
-              onPress={() => {
-                if (!enunciado.trim() || alternativas.some((a) => !a.trim())) {
-                  Alert.alert("Erro", "Preencha todos os campos");
-                  return;
-                }
-                onSalvar({
-                  enunciado,
-                  alternativas,
-                  correta,
-                });
-              }}
-            >
-              <Text style={styles.btText}>Salvar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.button, { flex: 1, backgroundColor: "#b91c1c" }]}
-              onPress={onClose}
-            >
-              <Text style={styles.btText}>Cancelar</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
-// Novo componente para gerenciar perguntas de um tema
-function PerguntasDoTemaScreen({ db, tema, onClose }) {
-  const [perguntas, setPerguntas] = useState(null);
-  const [showPerguntaModal, setShowPerguntaModal] = useState(false);
-  const [perguntaEditando, setPerguntaEditando] = useState(null);
-
-  useEffect(() => {
-    if (!db || !tema) return;
-    (async () => {
-      const lista = await db.getAllAsync(
-        "SELECT * FROM perguntas WHERE temaId = ? ORDER BY id ASC",
-        [tema.id]
-      );
-      setPerguntas(lista || []);
-    })();
-  }, [db, tema, showPerguntaModal]);
-
-  const salvarPergunta = async (dados) => {
-    if (perguntaEditando) {
-      await db.runAsync(
-        `UPDATE perguntas SET enunciado=?, alternativa0=?, alternativa1=?, alternativa2=?, alternativa3=?, correta=? WHERE id=?`,
-        [
-          dados.enunciado,
-          dados.alternativas[0],
-          dados.alternativas[1],
-          dados.alternativas[2],
-          dados.alternativas[3],
-          dados.correta,
-          perguntaEditando.id,
-        ]
-      );
-    } else {
-      await db.runAsync(
-        `INSERT INTO perguntas (enunciado, temaId, alternativa0, alternativa1, alternativa2, alternativa3, correta) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          dados.enunciado,
-          tema.id,
-          dados.alternativas[0],
-          dados.alternativas[1],
-          dados.alternativas[2],
-          dados.alternativas[3],
-          dados.correta,
-        ]
-      );
-    }
-    setShowPerguntaModal(false);
-    setPerguntaEditando(null);
-    const lista = await db.getAllAsync(
-      "SELECT * FROM perguntas WHERE temaId = ? ORDER BY id ASC",
-      [tema.id]
-    );
-    setPerguntas(lista || []);
-  };
-
-  const apagarPergunta = async (id) => {
-    await db.runAsync("DELETE FROM perguntas WHERE id = ?", [id]);
-    const lista = await db.getAllAsync(
-      "SELECT * FROM perguntas WHERE temaId = ? ORDER BY id ASC",
-      [tema.id]
-    );
-    setPerguntas(lista || []);
-  };
-
-  return (
-    <Modal visible animationType="slide">
-      <View style={{ flex: 1, padding: 16, backgroundColor: "#0b1220" }}>
-        <TouchableOpacity onPress={onClose}>
-          <Text style={{ color: "#9ca3af" }}>Voltar</Text>
-        </TouchableOpacity>
-        <Text style={styles.title}>Perguntas do tema: {tema.nome}</Text>
-        <TouchableOpacity
-          style={[styles.button, { marginBottom: 10 }]}
-          onPress={() => {
-            setPerguntaEditando(null);
-            setShowPerguntaModal(true);
-          }}
-        >
-          <Text style={styles.btText}>Adicionar nova pergunta</Text>
-        </TouchableOpacity>
-        {perguntas === null ? (
-          <Text style={{ color: "#fff", marginTop: 8 }}>Carregando...</Text>
-        ) : perguntas.length === 0 ? (
-          <Text style={{ color: "#fff", marginTop: 8 }}>
-            Nenhuma pergunta cadastrada
-          </Text>
-        ) : (
-          <FlatList
-            data={perguntas}
-            keyExtractor={(i) => i.id?.toString() || Math.random().toString()}
-            renderItem={({ item }) =>
-              item ? (
-                <View style={styles.item}>
-                  <Text style={{ color: "#fff" }}>{item.enunciado}</Text>
-                  <Text style={{ color: "#9ca3af", fontSize: 12 }}>
-                    {["A", "B", "C", "D"]
-                      .map(
-                        (l, idx) =>
-                          `${l}. ${item[`alternativa${idx}`]}${
-                            item.correta === idx ? " (correta)" : ""
-                          }`
-                      )
-                      .join("  ")}
-                  </Text>
-                  <View style={{ flexDirection: "row", marginTop: 6 }}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setPerguntaEditando(item);
-                        setShowPerguntaModal(true);
-                      }}
-                      style={{
-                        backgroundColor: "#1e40af",
-                        padding: 6,
-                        borderRadius: 4,
-                        marginRight: 8,
-                      }}
-                    >
-                      <Text style={{ color: "#fff" }}>Editar</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => apagarPergunta(item.id)}
-                      style={{
-                        backgroundColor: "#b91c1c",
-                        padding: 6,
-                        borderRadius: 4,
-                        alignSelf: "flex-end",
-                      }}
-                    >
-                      <Text style={{ color: "#fff" }}>Apagar</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              ) : null
-            }
-          />
-        )}
-        <PerguntaModal
-          visible={showPerguntaModal}
-          onSalvar={salvarPergunta}
-          onClose={() => {
-            setShowPerguntaModal(false);
-            setPerguntaEditando(null);
-          }}
-          pergunta={perguntaEditando}
-        />
-      </View>
-    </Modal>
-  );
-}
-
-// Novo Modal para importar temas
-function ImportarTemaModal({
-  visible,
-  onImportarArquivo,
-  onImportarColecao,
-  onClose,
-}) {
-  return (
-    <Modal visible={visible} animationType="slide" transparent>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: "rgba(0,0,0,0.5)",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <View
-          style={{
-            backgroundColor: "#0b1220",
-            padding: 20,
-            borderRadius: 10,
-            width: "85%",
-          }}
-        >
-          <Text style={styles.title}>Importar Tema</Text>
-          <TouchableOpacity
-            style={[styles.button, { marginBottom: 10 }]}
-            onPress={onImportarArquivo}
-          >
-            <Text style={styles.btText}>Escolher arquivo</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: "#1e40af" }]}
-            onPress={onImportarColecao}
-          >
-            <Text style={styles.btText}>Importar da coleção de Temas</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.button,
-              { backgroundColor: "#b91c1c", marginTop: 10 },
-            ]}
-            onPress={onClose}
-          >
-            <Text style={styles.btText}>Cancelar</Text>
-          </TouchableOpacity>
         </View>
       </View>
     </Modal>
@@ -662,39 +300,44 @@ export default function ThemesScreen({ db, goBack }) {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, padding: 16 }}>
-      <TouchableOpacity onPress={goBack}>
-        <Text style={{ color: "#9ca3af" }}>Voltar</Text>
+    <SafeAreaView style={styles.container}>
+      <TouchableOpacity onPress={goBack} style={styles.backBt}>
+        <Icon name="arrow-back" size={24} color={COLORS.buttonText} />
+        <Text style={styles.btText}>Voltar</Text>
       </TouchableOpacity>
 
       <Text style={styles.title}>Temas</Text>
 
-      <View style={{ flexDirection: "row", marginBottom: 10 }}>
+      <View style={styles.actionsRow}>
         <TouchableOpacity
-          style={[styles.button, { flex: 1, marginRight: 8 }]}
+          style={[
+            styles.button,
+            styles.buttonPrimary,
+            { flex: 1, marginRight: 8 },
+          ]}
           onPress={() => {
             setTemaEditando(null);
             setShowTemaModal(true);
           }}
         >
+          <Icon name="add" size={22} color={COLORS.buttonText} />
           <Text style={styles.btText}>Adicionar novo tema</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.button, { flex: 1, backgroundColor: "#1e40af" }]}
+          style={[styles.button, styles.buttonPrimary, { flex: 1 }]}
           onPress={() => setShowImportarModal(true)}
         >
+          <Icon name="file-upload" size={22} color={COLORS.buttonText} />
           <Text style={styles.btText}>Importar tema</Text>
         </TouchableOpacity>
       </View>
 
-      <Text style={{ color: "#fff", marginTop: 12 }}>Temas cadastrados:</Text>
+      <Text style={styles.sectionTitle}>Temas cadastrados:</Text>
 
       {temas === null ? (
-        <Text style={{ color: "#fff", marginTop: 8 }}>Carregando...</Text>
+        <Text style={styles.loadingText}>Carregando...</Text>
       ) : temas.length === 0 ? (
-        <Text style={{ color: "#fff", marginTop: 8 }}>
-          Nenhum tema cadastrado
-        </Text>
+        <Text style={styles.loadingText}>Nenhum tema cadastrado</Text>
       ) : (
         <FlatList
           data={temas}
@@ -702,38 +345,30 @@ export default function ThemesScreen({ db, goBack }) {
           renderItem={({ item }) =>
             item ? (
               <View style={styles.item}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <Text style={{ color: "#fff", flex: 1 }}>{item.nome}</Text>
-                  <Text
-                    style={{ color: "#9ca3af", fontSize: 14, marginLeft: 8 }}
-                  >
+                <View style={styles.itemRow}>
+                  <Text style={styles.itemTitle}>{item.nome}</Text>
+                  <Text style={styles.itemQtd}>
                     Qtd. Perguntas: {item.quantidade ?? 0}
                   </Text>
                 </View>
-                <View style={{ flexDirection: "row", marginTop: 8 }}>
+                <View style={styles.itemActions}>
                   <TouchableOpacity
-                    style={[styles.actionBt, { backgroundColor: "#1e40af" }]}
+                    style={[styles.actionBt, styles.buttonPrimary]}
                     onPress={() => {
                       setTemaEditando(item);
                       setShowTemaModal(true);
                     }}
                   >
-                    <Text style={{ color: "#fff" }}>Editar Tema</Text>
+                    <Icon name="edit" size={18} color={COLORS.buttonText} />
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.actionBt, { backgroundColor: "#166534" }]}
+                    style={[styles.actionBt, styles.buttonSuccess]}
                     onPress={() => setTemaPerguntas(item)}
                   >
-                    <Text style={{ color: "#fff" }}>Alterar Perguntas</Text>
+                    <Icon name="quiz" size={18} color={COLORS.buttonText} />
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.actionBt, { backgroundColor: "#b91c1c" }]}
+                    style={[styles.actionBt, styles.buttonDanger]}
                     onPress={() =>
                       Alert.alert(
                         "Apagar tema",
@@ -749,7 +384,7 @@ export default function ThemesScreen({ db, goBack }) {
                       )
                     }
                   >
-                    <Text style={{ color: "#fff" }}>Apagar</Text>
+                    <Icon name="delete" size={18} color={COLORS.buttonText} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -758,70 +393,141 @@ export default function ThemesScreen({ db, goBack }) {
         />
       )}
 
-      {temaPerguntas && (
-        <PerguntasDoTemaScreen
-          db={db}
-          tema={temaPerguntas}
-          onClose={() => setTemaPerguntas(null)}
-        />
-      )}
-
-      <TemaModal
-        visible={showTemaModal}
-        onSalvar={salvarTema}
-        onClose={() => {
-          setShowTemaModal(false);
-          setTemaEditando(null);
-        }}
-        tema={temaEditando}
-      />
-
-      <ImportarTemaModal
-        visible={showImportarModal}
-        onImportarArquivo={importarTemaArquivo}
-        onImportarColecao={importarColecaoTemas}
-        onClose={() => setShowImportarModal(false)}
-      />
+      {/* ...modais... */}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    padding: 16,
+  },
+  backBt: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 8,
+    gap: 6,
+  },
   title: {
-    fontSize: 54,
+    fontSize: 48,
     fontFamily: "BebasNeue_400Regular",
-    color: "#fff",
-    marginTop: 8,
-    marginBottom: 12,
-  },
-  input: {
-    backgroundColor: CORES.inputBg,
-    color: CORES.inputText,
-    padding: 10,
-    borderRadius: 8,
-    marginTop: 8,
-  },
-  button: {
-    backgroundColor: CORES.button,
-    padding: 14,
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  btText: {
-    color: CORES.buttonText,
+    color: COLORS.buttonText,
     textAlign: "center",
-    fontWeight: "700",
-    fontSize: 16,
+    marginBottom: 32,
+    marginTop: 16,
+    lineHeight: 52,
+  },
+  actionsRow: {
+    flexDirection: "row",
+    marginBottom: 18,
+    gap: 8,
+  },
+  sectionTitle: {
+    color: COLORS.itemText,
+    fontWeight: "bold",
+    fontSize: 18,
+    marginBottom: 8,
+    marginTop: 8,
+  },
+  loadingText: {
+    color: COLORS.itemSubText,
+    marginTop: 8,
+    textAlign: "center",
   },
   item: {
-    padding: 10,
-    marginTop: 8,
-    backgroundColor: CORES.itemBg,
-    borderRadius: 6,
+    backgroundColor: COLORS.itemBg,
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 12,
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  itemRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  itemTitle: {
+    color: COLORS.itemText,
+    fontSize: 20,
+    fontWeight: "bold",
+    flex: 1,
+  },
+  itemQtd: {
+    color: COLORS.itemSubText,
+    fontSize: 14,
+    marginLeft: 8,
+  },
+  itemActions: {
+    flexDirection: "row",
+    gap: 8,
   },
   actionBt: {
     padding: 8,
     borderRadius: 6,
     marginRight: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  button: {
+    backgroundColor: COLORS.button,
+    padding: 14,
+    borderRadius: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    justifyContent: "center",
+  },
+  buttonPrimary: { backgroundColor: COLORS.buttonPrimary },
+  buttonDanger: { backgroundColor: COLORS.buttonDanger },
+  buttonSuccess: { backgroundColor: COLORS.buttonSuccess },
+  btText: {
+    color: COLORS.buttonText,
+    textAlign: "center",
+    fontWeight: "700",
+    fontSize: 16,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: COLORS.modalOverlay,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalCard: {
+    backgroundColor: COLORS.card,
+    padding: 24,
+    borderRadius: 12,
+    width: "90%",
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  modalTitle: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: COLORS.button,
+    marginBottom: 16,
+    textAlign: "center",
+  },
+  input: {
+    backgroundColor: COLORS.inputBg,
+    color: COLORS.inputText,
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 8,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+  },
+  modalActions: {
+    flexDirection: "row",
+    marginTop: 18,
+    gap: 8,
   },
 });

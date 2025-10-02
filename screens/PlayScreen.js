@@ -8,10 +8,21 @@ import {
   Alert,
   StyleSheet,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import { useFonts, BebasNeue_400Regular } from "@expo-google-fonts/bebas-neue";
+import { Roboto_400Regular, Roboto_700Bold } from "@expo-google-fonts/roboto";
 import { listarTemas, buscarPerguntasPorTema } from "../database";
-import ResultsScreen from "./ResultScreen"; // ajuste o caminho se necessário
+import ResultsScreen from "./ResultScreen";
+import { COLORS } from "../theme";
 
 export default function PlayScreen({ db, goBack }) {
+  const [fontsLoaded] = useFonts({
+    BebasNeue_400Regular,
+    Roboto_400Regular,
+    Roboto_700Bold,
+  });
+
   const [temas, setTemas] = useState(null);
   const [temaId, setTemaId] = useState(null);
   const [quantidade, setQuantidade] = useState("");
@@ -43,7 +54,6 @@ export default function PlayScreen({ db, goBack }) {
     }
     const tema = temas.find((t) => t.id === temaId);
     setMaxPerguntas(tema?.quantidade ?? 0);
-    // Limpa quantidade se for maior que o máximo
     if (quantidade && parseInt(quantidade) > (tema?.quantidade ?? 0)) {
       setQuantidade((tema?.quantidade ?? 0).toString());
     }
@@ -69,9 +79,7 @@ export default function PlayScreen({ db, goBack }) {
         Alert.alert("Erro", "Não há perguntas suficientes para esse tema");
         return;
       }
-      // Embaralha e limita à quantidade desejada
       lista = lista.sort(() => Math.random() - 0.5).slice(0, qtd);
-      // MONTA O ARRAY DE ALTERNATIVAS CORRETAMENTE
       lista = lista.map((p) => ({
         ...p,
         alternativas: [
@@ -96,7 +104,6 @@ export default function PlayScreen({ db, goBack }) {
       ...prev,
       [indicePergunta]: alternativa,
     }));
-    // Avança para próxima pergunta ou finaliza
     if (indicePergunta < perguntas.length - 1) {
       setTimeout(() => setIndicePergunta(indicePergunta + 1), 200);
     } else {
@@ -122,6 +129,10 @@ export default function PlayScreen({ db, goBack }) {
     setIndicePergunta(0);
   };
 
+  if (!fontsLoaded) {
+    return null;
+  }
+
   if (showResults) {
     return (
       <ResultsScreen
@@ -135,39 +146,35 @@ export default function PlayScreen({ db, goBack }) {
   }
 
   return (
-    <View style={{ flex: 1, padding: 16 }}>
-      <TouchableOpacity onPress={goBack}>
-        <Text style={{ color: "#9ca3af" }}>Voltar</Text>
+    <SafeAreaView style={styles.container}>
+      <TouchableOpacity onPress={goBack} style={styles.backBt}>
+        <Icon name="arrow-back" size={24} color={COLORS.buttonText} />
+        <Text style={styles.btText}>Voltar</Text>
       </TouchableOpacity>
 
       <Text style={styles.title}>Jogar Quiz</Text>
 
       {!quizIniciado && (
         <>
-          <Text style={{ color: "#fff", marginTop: 8 }}>Tema</Text>
+          <Text style={styles.label}>Tema</Text>
           {temas === null ? (
-            <Text style={{ color: "#fff", marginTop: 8 }}>
-              Carregando temas...
-            </Text>
+            <Text style={styles.loadingText}>Carregando temas...</Text>
           ) : temas.length === 0 ? (
-            <Text style={{ color: "#fff", marginTop: 8 }}>
-              Nenhum tema disponível
-            </Text>
+            <Text style={styles.loadingText}>Nenhum tema disponível</Text>
           ) : (
             temas.map((t) =>
               t ? (
                 <TouchableOpacity
                   key={t.id}
                   onPress={() => setTemaId(t.id)}
-                  style={{
-                    padding: 8,
-                    backgroundColor: temaId === t.id ? "#166534" : "#062023",
-                    marginTop: 8,
-                    borderRadius: 6,
-                  }}
+                  style={[
+                    styles.temaBt,
+                    temaId === t.id && styles.temaBtSelected,
+                  ]}
                 >
-                  <Text style={{ color: "#fff" }}>
-                    {t.nome} ({t.quantidade ?? 0})
+                  <Text style={styles.temaBtText}>{t.nome}</Text>
+                  <Text style={styles.temaQtd}>
+                    Qtd. Perguntas: {t.quantidade ?? 0}
                   </Text>
                 </TouchableOpacity>
               ) : null
@@ -178,7 +185,6 @@ export default function PlayScreen({ db, goBack }) {
             placeholder="Quantidade de perguntas"
             value={quantidade}
             onChangeText={(txt) => {
-              // Só permite números e não deixa passar do máximo
               const num = txt.replace(/[^0-9]/g, "");
               if (maxPerguntas && parseInt(num) > maxPerguntas) {
                 setQuantidade(maxPerguntas.toString());
@@ -187,69 +193,47 @@ export default function PlayScreen({ db, goBack }) {
               }
             }}
             keyboardType="numeric"
-            style={{
-              backgroundColor: "#061320",
-              color: "#fff",
-              padding: 10,
-              borderRadius: 6,
-              marginTop: 10,
-            }}
+            style={styles.input}
+            placeholderTextColor={COLORS.itemSubText}
             editable={!!temaId}
           />
-          {temaId && (
-            <Text style={{ color: "#9ca3af", marginTop: 2, fontSize: 12 }}>
-              Máximo: {maxPerguntas}
-            </Text>
-          )}
+          {temaId && <Text style={styles.maxText}>Máximo: {maxPerguntas}</Text>}
 
           <TouchableOpacity
             onPress={iniciarQuiz}
-            style={{
-              backgroundColor: "#1e40af",
-              padding: 12,
-              borderRadius: 8,
-              marginTop: 12,
-              opacity: !temaId || !quantidade ? 0.5 : 1,
-            }}
+            style={[
+              styles.button,
+              styles.buttonPrimary,
+              { opacity: !temaId || !quantidade ? 0.5 : 1 },
+            ]}
             disabled={!temaId || !quantidade}
           >
-            <Text style={{ color: "#fff", textAlign: "center" }}>
-              Iniciar Quiz
-            </Text>
+            <Icon name="play-arrow" size={22} color={COLORS.buttonText} />
+            <Text style={styles.btText}>Iniciar Quiz</Text>
           </TouchableOpacity>
         </>
       )}
 
       {quizIniciado && perguntas && perguntas.length > 0 && (
         <>
-          <View
-            style={{
-              padding: 10,
-              marginTop: 8,
-              backgroundColor: "#021627",
-              borderRadius: 6,
-            }}
-          >
-            <Text style={{ color: "#fff", marginBottom: 8 }}>
+          <View style={styles.quizCard}>
+            <Text style={styles.quizProgress}>
               Pergunta {indicePergunta + 1} de {perguntas.length}
             </Text>
-            <Text style={{ color: "#fff", fontWeight: "bold" }}>
+            <Text style={styles.quizEnunciado}>
               {perguntas[indicePergunta].enunciado}
             </Text>
             {perguntas[indicePergunta].alternativas.map((alt, i) => (
               <TouchableOpacity
                 key={i}
                 onPress={() => responder(i)}
-                style={{
-                  padding: 10,
-                  marginTop: 8,
-                  backgroundColor:
-                    respostas[indicePergunta] === i ? "#166534" : "#062023",
-                  borderRadius: 4,
-                }}
+                style={[
+                  styles.altBt,
+                  respostas[indicePergunta] === i && styles.altBtSelected,
+                ]}
                 disabled={typeof respostas[indicePergunta] !== "undefined"}
               >
-                <Text style={{ color: "#fff" }}>
+                <Text style={styles.altBtText}>
                   {String.fromCharCode(65 + i)}. {alt}
                 </Text>
               </TouchableOpacity>
@@ -257,23 +241,157 @@ export default function PlayScreen({ db, goBack }) {
           </View>
           <TouchableOpacity
             onPress={finalizarQuiz}
-            style={{
-              backgroundColor: "#166534",
-              padding: 12,
-              borderRadius: 8,
-              marginTop: 12,
-            }}
+            style={[styles.button, styles.buttonSuccess]}
           >
-            <Text style={{ color: "#fff", textAlign: "center" }}>
-              Finalizar Quiz
-            </Text>
+            <Icon name="check" size={22} color={COLORS.buttonText} />
+            <Text style={styles.btText}>Finalizar Quiz</Text>
           </TouchableOpacity>
         </>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 20, color: "#fff", marginTop: 8, marginBottom: 12 },
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    padding: 16,
+  },
+  backBt: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 8,
+    gap: 6,
+  },
+  title: {
+    fontSize: 40,
+    fontFamily: "BebasNeue_400Regular",
+    color: COLORS.buttonText,
+    textAlign: "center",
+    marginBottom: 32,
+    marginTop: 16,
+    lineHeight: 44,
+  },
+  label: {
+    color: COLORS.itemText,
+    fontWeight: "bold",
+    fontSize: 18,
+    marginTop: 8,
+    marginBottom: 4,
+    fontFamily: "Roboto_700Bold",
+  },
+  loadingText: {
+    color: COLORS.itemSubText,
+    marginTop: 8,
+    textAlign: "center",
+    fontFamily: "Roboto_400Regular",
+  },
+  temaBt: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 12,
+    backgroundColor: COLORS.itemBg,
+    borderRadius: 8,
+    marginTop: 8,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+  },
+  temaBtSelected: {
+    backgroundColor: COLORS.buttonSuccess,
+    borderColor: COLORS.buttonSuccess,
+  },
+  temaBtText: {
+    color: COLORS.itemText,
+    fontSize: 18,
+    fontWeight: "bold",
+    flex: 1,
+    fontFamily: "Roboto_700Bold",
+  },
+  temaQtd: {
+    color: COLORS.itemSubText,
+    fontSize: 14,
+    marginLeft: 8,
+    fontFamily: "Roboto_400Regular",
+  },
+  input: {
+    backgroundColor: COLORS.inputBg,
+    color: COLORS.inputText,
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 10,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    fontFamily: "Roboto_400Regular",
+  },
+  maxText: {
+    color: COLORS.itemSubText,
+    marginTop: 2,
+    fontSize: 12,
+    marginBottom: 8,
+    fontFamily: "Roboto_400Regular",
+  },
+  button: {
+    backgroundColor: COLORS.button,
+    padding: 14,
+    borderRadius: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    justifyContent: "center",
+    marginTop: 12,
+  },
+  buttonPrimary: { backgroundColor: COLORS.buttonPrimary },
+  buttonSuccess: { backgroundColor: COLORS.buttonSuccess },
+  btText: {
+    color: COLORS.buttonText,
+    textAlign: "center",
+    fontWeight: "700",
+    fontSize: 18,
+    marginLeft: 6,
+    fontFamily: "Roboto_700Bold",
+  },
+  quizCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: 10,
+    padding: 18,
+    marginBottom: 18,
+    marginTop: 8,
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  quizProgress: {
+    color: COLORS.itemSubText,
+    marginBottom: 8,
+    fontSize: 15,
+    fontFamily: "Roboto_400Regular",
+  },
+  quizEnunciado: {
+    color: COLORS.itemText,
+    fontWeight: "bold",
+    fontSize: 18,
+    marginBottom: 10,
+    fontFamily: "Roboto_700Bold",
+  },
+  altBt: {
+    padding: 12,
+    marginTop: 8,
+    backgroundColor: COLORS.inputBg,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+  },
+  altBtSelected: {
+    backgroundColor: COLORS.buttonSuccess,
+    borderColor: COLORS.buttonSuccess,
+  },
+  altBtText: {
+    color: COLORS.itemText,
+    fontSize: 16,
+    fontFamily: "Roboto_400Regular",
+  },
 });

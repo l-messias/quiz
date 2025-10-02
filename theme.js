@@ -1,0 +1,17 @@
+export const COLORS = {
+  background: "#f29142ff",
+  card: "#fff",
+  cardBorder: "#fbbf24",
+  button: "#2d2d2dff",
+  buttonText: "#fff",
+  buttonDanger: "#b91c1c",
+  buttonPrimary: "#1e40af",
+  buttonSuccess: "#166534",
+  itemBg: "#fff",
+  itemText: "#2d2d2dff",
+  itemSubText: "#9ca3af",
+  border: "#fbbf24",
+  inputBg: "#fff7ed",
+  inputText: "#2d2d2dff",
+  shadow: "#00000022",
+};
