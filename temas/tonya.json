@@ -1,0 +1,100 @@
+{
+  "nome": "O quanto voce conhece sobre a Tonya do Todo Mundo Odeia o Chris?",
+  "perguntas": [
+    {
+      "enunciado": "Quem é a atriz que interpreta a Tonya?",
+      "alternativas": [
+        "Michael Felps",
+        "Terry Crews",
+        "Angelina Jolie",
+        "Imani Hakim"
+      ],
+      "correta": 3
+    },
+    {
+      "enunciado": "Quantos anos a Tonya tinha na 4a temporada de todo mundo odeia o Chris?",
+      "alternativas": ["18", "12", "22", "10"],
+      "correta": 1
+    },
+    {
+      "enunciado": "Qual a principal característica da personagem?",
+      "alternativas": [
+        "Ela é muito estudiosa e tímida",
+        "Ela é engraçada e preguiçosa",
+        "Ela é manipuladora e adora dedurar o Chris",
+        "Ela é a melhor amiga do Greg"
+      ],
+      "correta": 2
+    },
+    {
+      "enunciado": "O que Tonya costuma fazer quando o Chris faz algo errado?",
+      "alternativas": [
+        "Finge que não viu",
+        "Chora até ele confessar",
+        "Vai direto contar pra Rochelle",
+        "Briga com ele fisicamente"
+      ],
+      "correta": 2
+    },
+    {
+      "enunciado": "Como Rochelle geralmente reage quando alguém briga com a Tonya?",
+      "alternativas": [
+        "Fica do lado do Chris",
+        "Diz “minha bebê não fez nada!”",
+        "Manda os dois de castigo",
+        "Ignora completamente"
+      ],
+      "correta": 1
+    },
+    {
+      "enunciado": "Qual é o bordão mais comum da Tonya?",
+      "alternativas": [
+        "É o dru",
+        "Eu vou contar pra mamãe!",
+        "Sai daqui, Chris!",
+        "Ninguém me entende!"
+      ],
+      "correta": 1
+    },
+    {
+      "enunciado": "Qual das opções melhor descreve a relação entre Chris e Tonya?",
+      "alternativas": [
+        "Eles são super unidos e raramente brigam",
+        "Chris sempre tenta irritá-la de propósito",
+        "Tonya vive implicando com o Chris e o coloca em confusão",
+        "Eles competem pra ver quem tira as melhores notas"
+      ],
+      "correta": 2
+    },
+    {
+      "enunciado": "Qual das frases poderia perfeitamente ser dita pela Tonya?",
+      "alternativas": [
+        "Eu nunca faria isso, coroa.",
+        "O Chris começou!",
+        "Pai, posso te ajudar com as contas?",
+        "Eu adoro ajudar meus irmãos."
+      ],
+      "correta": 1
+    },
+    {
+      "enunciado": "Em qual dessas situações Tonya coloca o Chris em confusão com a mãe?",
+      "alternativas": [
+        "Quando o telefone toca e ela diz que era pra ele",
+        "Quando ela come o último pedaço de bolo e diz que foi o Chris",
+        "Quando ela chega tarde da escola",
+        "Quando ela derruba o jantar no chão"
+      ],
+      "correta": 1
+    },
+    {
+      "enunciado": "O que Tonya costuma fazer quando quer conseguir algo da mãe?",
+      "alternativas": [
+        "Ajuda nas tarefas de casa sem reclamar",
+        "Faz um desenho bonito pra Rochelle",
+        "Finge chorar pra ganhar o que quer",
+        "Pede educadamente e espera pacientemente"
+      ],
+      "correta": 2
+    }
+  ]
+}
